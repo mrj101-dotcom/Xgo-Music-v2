@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garland Music — Your Spotify Library</title>
+<!-- Garland Music v2 v1.0.0 — US$19 one-off. Real Spotify player: all music, podcasts, episodes, audiobooks and shows come from Spotify via the Spotify Web API. No audio files are included. -->
+<style>
+:root{--bg:#121212;--bg2:#181818;--bg3:#242424;--sidebar:#000;--card:#1a1a1a;--text:#fff;--muted:#b3b3b3;--muted2:#6a6a6a;--green:#1db954;--aussie:#00843d;--gold:#ffcd00;--radius:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;height:100vh;overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+#app{display:flex;height:calc(100vh - 90px)}
+/* Sidebar */
+#sidebar{width:280px;min-width:280px;background:var(--sidebar);padding:12px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:22px;font-weight:800}
+.logo .note{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--aussie),var(--gold));display:flex;align-items:center;justify-content:center;font-size:20px;color:#000}
+.logo small{display:block;font-size:11px;color:var(--gold);font-weight:600;letter-spacing:.08em}
+.nav{background:var(--bg2);border-radius:var(--radius);padding:8px}
+.nav button{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:var(--muted);font-size:15px;font-weight:700;padding:10px 12px;border-radius:6px;text-align:left}
+.nav button:hover,.nav button.active{color:#fff;background:var(--bg3)}
+.nav button .ic{font-size:20px;width:24px;text-align:center}
+#library{background:var(--bg2);border-radius:var(--radius);padding:12px;flex:1;min-height:200px;display:flex;flex-direction:column}
+#library h2{font-size:16px;display:flex;justify-content:space-between;align-items:center}
+#library h2 span{color:var(--muted);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{background:var(--bg3);border:0;color:#fff;padding:6px 12px;border-radius:999px;font-size:13px}
+.chip.active{background:#fff;color:#000}
+#libList{overflow-y:auto;flex:1}
+.lib-item{display:flex;gap:10px;align-items:center;padding:6px;border-radius:6px;width:100%;background:none;border:0;color:#fff;text-align:left}
+.lib-item:hover{background:var(--bg3)}
+.lib-item img{width:48px;height:48px;border-radius:4px;object-fit:cover;background:#333;flex-shrink:0}
+.lib-item .t{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-item .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-item .kind{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+/* Main */
+#main{flex:1;overflow-y:auto;padding:24px 32px 40px;background:linear-gradient(180deg,#1e1e1e 0%,var(--bg) 320px)}
+#main h1{font-size:32px;margin-bottom:6px}
+#main h2{font-size:24px;margin:28px 0 14px}
+.sub{color:var(--muted);margin-bottom:16px}
+.topbar{display:flex;gap:12px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.topbar input{flex:1;min-width:220px;background:#fff;color:#000;border:0;border-radius:999px;padding:12px 18px;font-size:15px}
+.btn{background:#fff;color:#000;border:0;border-radius:999px;padding:10px 22px;font-weight:700;font-size:14px}
+.btn.green{background:var(--green);color:#000}
+.btn.gold{background:var(--gold);color:#000}
+.btn.ghost{background:var(--bg3);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;cursor:pointer;border:0;text-align:left;color:#fff}
+.card:hover{background:#282828}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;margin-bottom:12px;background:#333}
+.card .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--muted);font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .kind{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+table.tracks{width:100%;border-collapse:collapse;margin-top:12px}
+table.tracks th{color:var(--muted);font-size:12px;text-transform:uppercase;text-align:left;padding:8px;border-bottom:1px solid #333}
+table.tracks td{padding:10px 8px;border-bottom:1px solid #222;font-size:14px}
+table.tracks tr:hover td{background:#222}
+table.tracks tr{cursor:pointer}
+.tracks img{width:40px;height:40px;border-radius:4px;vertical-align:middle;margin-right:10px}
+.pill{display:inline-block;background:var(--bg3);padding:2px 8px;border-radius:999px;font-size:12px;color:var(--muted)}
+.empty{background:var(--card);border-radius:var(--radius);padding:24px;color:var(--muted);margin:12px 0}
+.notice{background:#1a2b1e;border:1px solid var(--aussie);border-radius:var(--radius);padding:16px;margin:16px 0;font-size:14px;line-height:1.5}
+.notice b{color:var(--gold)}
+/* Player bar */
+#player{height:90px;background:#000;border-top:1px solid #222;display:flex;align-items:center;gap:16px;padding:0 16px;position:relative;z-index:10}
+#now{width:300px;display:flex;gap:12px;align-items:center;min-width:0}
+#now img{width:56px;height:56px;border-radius:4px;background:#333;object-fit:cover}
+#now .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now .s{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#controls{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ctl-row{display:flex;gap:18px;align-items:center}
+.ctl-row button{background:none;border:0;color:var(--muted);font-size:18px}
+.ctl-row button:hover{color:#fff}
+.ctl-row button.on{color:var(--green)}
+#playBtn{width:40px;height:40px;border-radius:50%;background:#fff;color:#000;font-size:18px;display:flex;align-items:center;justify-content:center}
+#progress{display:flex;gap:8px;align-items:center;width:100%;max-width:560px;font-size:11px;color:var(--muted)}
+#progress input{flex:1;accent-color:#fff}
+#right{width:300px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+#right input{width:110px;accent-color:#fff}
+#right button{background:none;border:0;color:var(--muted);font-size:16px}
+#right button.on{color:var(--green)}
+#deviceSel{background:#222;color:#fff;border:0;border-radius:6px;padding:6px;font-size:12px;max-width:140px}
+#status{position:fixed;bottom:100px;right:16px;background:#222;padding:10px 14px;border-radius:8px;font-size:13px;display:none;max-width:340px;z-index:20}
+@media(max-width:900px){#sidebar{width:200px;min-width:200px}#now,#right{width:180px}#main{padding:16px}}
+@media(max-width:640px){#app{flex-direction:column}#sidebar{width:100%;min-width:0;max-height:220px}#player{flex-wrap:wrap;height:auto;padding:10px}#now,#right{width:100%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="logo"><span class="note">♪</span><span>Garland Music<small>MADE IN AUSTRALIA</small></span></div>
+    <nav class="nav">
+      <button id="navHome" class="active" onclick="showView('home')"><span class="ic">⌂</span> Home</button>
+      <button id="navSearch" onclick="showView('search')"><span class="ic">⌕</span> Search</button>
+      <button onclick="showView('queue')"><span class="ic">☰</span> Queue</button>
+      <button onclick="showView('settings')"><span class="ic">⚙</span> Connect / Settings</button>
+    </nav>
+    <div id="library">
+      <h2>Your Library <span onclick="loadLibrary(true)" title="Refresh">↻</span></h2>
+      <div class="chips" id="libChips"></div>
+      <div id="libList"><p class="sub">Connect Spotify to load your real library.</p></div>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="player">
+  <div id="now">
+    <img id="nowImg" src="" alt="">
+    <div style="min-width:0;flex:1">
+      <div class="t" id="nowTitle">Nothing playing</div>
+      <div class="s" id="nowArtist">Connect Spotify, then press play</div>
+    </div>
+    <button id="likeBtn" title="Like this track" onclick="toggleLike()" style="background:none;border:0;color:var(--muted);font-size:20px">♡</button>
+  </div>
+  <div id="controls">
+    <div class="ctl-row">
+      <button id="shuffleBtn" title="Shuffle" onclick="toggleShuffle()">⇄</button>
+      <button title="Previous" onclick="apiCall('POST','/me/player/previous')">⏮</button>
+      <button id="playBtn" title="Play / Pause" onclick="togglePlay()">▶</button>
+      <button title="Next" onclick="apiCall('POST','/me/player/next')">⏭</button>
+      <button id="repeatBtn" title="Repeat" onclick="cycleRepeat()">↻</button>
+    </div>
+    <div id="progress"><span id="pos">0:00</span><input type="range" id="seek" min="0" max="100" value="0" onchange="seekTo(this.value)"><span id="dur">0:00</span></div>
+  </div>
+  <div id="right">
+    <select id="deviceSel" onchange="transferDevice(this.value)" title="Playback device"></select>
+    <button id="queueBtn" title="Queue" onclick="showView('queue')">☰</button>
+    <span>🔊</span><input type="range" min="0" max="100" value="70" onchange="setVolume(this.value)" title="Volume">
+  </div>
+</div>
+<div id="status"></div>
+<script>
+"use strict";
+/* Garland Music v2 v1.0.0 — real Spotify player.
+   All audio comes from Spotify. This file contains NO audio, NO music files,
+   NO made-up tracks. It calls the Spotify Web API with YOUR access token.
+   You need: a Spotify account (Premium for full playback on a device),
+   an active Spotify device (open Spotify on your phone/computer first),
+   and your own Spotify app Client ID (free, developer.spotify.com/dashboard).
+   See README.md and config.example.json. */
+const API="https://api.spotify.com/v1";
+const AUTH="https://accounts.spotify.com";
+const SCOPES=["user-read-private","user-read-email","user-read-playback-state","user-modify-playback-state","user-read-currently-playing","playlist-read-private","playlist-read-collaborative","user-library-read","user-read-recently-played","user-top-read","user-follow-read","streaming","user-read-playback-position"].join(" ");
+let token=localStorage.getItem("garland_spotify_token")||"";
+let clientId=localStorage.getItem("garland_spotify_client_id")||"";
+let lib={playlists:[],tracks:[],albums:[],artists:[],podcasts:[],episodes:[],audiobooks:[],shows:[]};
+let libFilter="all", currentContext=null, currentTrack=null, playing=false, shuffle=false, repeat="off", devices=[], pollTimer=null, searchTimer=null;
+/* Snapshot of Joel Garland's real Spotify library, fetched 10 Dec 2026 via the
+   Spotify API (account Moelzy101). Shown only until you connect — live data
+   replaces it on connect. It is a snapshot, not live data. */
+const SNAPSHOT={
+ playlists:[
+  {name:"Liked Songs",type:"Playlist",uri:"spotify:playlist:37i9dQZF1F5p3rmiWPIYgZ",url:"https://open.spotify.com/playlist/37i9dQZF1F5p3rmiWPIYgZ",desc:"Your liked songs"},
+  {name:"Late Night House",type:"Playlist",uri:"spotify:playlist:3rlxvdwvG2A1Rj3kuF071h",url:"https://open.spotify.com/playlist/3rlxvdwvG2A1Rj3kuF071h",desc:"Late Night House"},
+  {name:"DJ",type:"Playlist",uri:"spotify:playlist:37i9dQZF1EYkqdzj48dyYq",url:"https://open.spotify.com/playlist/37i9dQZF1EYkqdzj48dyYq",desc:"All kinds of music, picked by your own AI DJ."},
+  {name:"Melodic Techno 2026 TOP 30",type:"Playlist",uri:"spotify:playlist:25phZEFB1lxfmnXkRu9lBy",url:"https://open.spotify.com/playlist/25phZEFB1lxfmnXkRu9lBy",desc:"Melodic Techno 2026 TOP 30"},
+  {name:"Headroom Selects",type:"Playlist",uri:"spotify:playlist:1SZxkh6OkrtHDS85247sug",url:"https://open.spotify.com/playlist/1SZxkh6OkrtHDS85247sug",desc:"music discovery through the headroom lens"},
+  {name:"ADHD Dopamine House Music",type:"Playlist",uri:"spotify:playlist:3xHirdSDYIrHOZ2gMjMmb1",url:"https://open.spotify.com/playlist/3xHirdSDYIrHOZ2gMjMmb1",desc:"Focus better with chill & deep house beats"},
+  {name:"Moelzy101",type:"Playlist",uri:"spotify:playlist:3aBFSpANljoqeeIg7yrdyA",url:"https://open.spotify.com/playlist/3aBFSpANljoqeeIg7yrdyA",desc:"Moelzy101"},
+  {name:"Your Episodes",type:"Playlist",uri:"spotify:playlist:37i9dQZF1FgnTBfUlzkeKt",url:"https://open.spotify.com/playlist/37i9dQZF1FgnTBfUlzkeKt",desc:"Your saved episodes"}],
+ albums:[
+  {name:"LIVE.LOVE.A$AP",type:"Album",uri:"spotify:album:4l6EPpP9hjQrLb8qNB9eC5",url:"https://open.spotify.com/album/4l6EPpP9hjQrLb8qNB9eC5",desc:"A$AP Rocky"},
+  {name:"I Like It Better",type:"Album",uri:"spotify:album:7KSx1q60IcXCd6CT6yX1nK",url:"https://open.spotify.com/album/7KSx1q60IcXCd6CT6yX1nK",desc:"Danell Arma, LIUFO"},
+  {name:"Mama, Don't Close Your Eyes",type:"Album",uri:"spotify:album:2MeoU2pg4UyRJ8op4FVtYs",url:"https://open.spotify.com/album/2MeoU2pg4UyRJ8op4FVtYs",desc:"Bjorn Bonebreaker"}],
+ artists:[
+  {name:"The Notorious B.I.G.",type:"Artist",uri:"spotify:artist:5me0Irg2ANcsgc93uaYrpb",url:"https://open.spotify.com/artist/5me0Irg2ANcsgc93uaYrpb",desc:"26,067,546 monthly listeners"},
+  {name:"Kendrick Lamar",type:"Artist",uri:"spotify:artist:2YZyLoL8N0Wb9xBt1NhZWg",url:"https://open.spotify.com/artist/2YZyLoL8N0Wb9xBt1NhZWg",desc:"69,418,945 monthly listeners"},
+  {name:"Limp Bizkit",type:"Artist",uri:"spotify:artist:165ZgPlLkK7bf5bDoFc6Sb",url:"https://open.spotify.com/artist/165ZgPlLkK7bf5bDoFc6Sb",desc:"23,762,088 monthly listeners"},
+  {name:"Calvin Harris",type:"Artist",uri:"spotify:artist:7CajNmpbOovFoOoasH2HaY",url:"https://open.spotify.com/artist/7CajNmpbOovFoOoasH2HaY",desc:"69,048,276 monthly listeners"},
+  {name:"Benson Boone",type:"Artist",uri:"spotify:artist:22wbnEMDvgVIAGdFeek6ET",url:"https://open.spotify.com/artist/22wbnEMDvgVIAGdFeek6ET",desc:"34,798,600 monthly listeners"},
+  {name:"Nter",type:"Artist",uri:"spotify:artist:4DIp9TFBq2eh9sQbD5YT9I",url:"https://open.spotify.com/artist/4DIp9TFBq2eh9sQbD5YT9I",desc:"75,135 monthly listeners"}],
+ podcasts:[
+  {name:"The Human Experience Podcast",type:"Podcast",uri:"spotify:show:40OXBmEF70PZQ9xeVz3515",url:"https://open.spotify.com/show/40OXBmEF70PZQ9xeVz3515",desc:"Xavier Katana"}],
+ shows:[
+  {name:"The Human Experience Podcast",type:"Show",uri:"spotify:show:40OXBmEF70PZQ9xeVz3515",url:"https://open.spotify.com/show/40OXBmEF70PZQ9xeVz3515",desc:"Xavier Katana"}],
+ episodes:[
+  {name:"Your Episodes",type:"Episode",uri:"spotify:playlist:37i9dQZF1FgnTBfUlzkeKt",url:"https://open.spotify.com/playlist/37i9dQZF1FgnTBfUlzkeKt",desc:"Your saved episodes"}],
+ audiobooks:[]
+};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmt(ms){if(!ms&&ms!==0)return"0:00";const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function showStatus(msg){const el=document.getElementById("status");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",5000)}
+function imgOf(item){return item&&item.images&&item.images[0]?item.images[0].url:(item&&item.album&&item.album.images&&item.album.images[0]?item.album.images[0].url:"")}
+async function apiCall(method,path,body){
+  if(!token){showStatus("Connect Spotify first — go to Connect / Settings.");return null}
+  const r=await fetch(API+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){showStatus("Spotify token expired — reconnect in Settings.");return null}
+  if(r.status===204)return{};
+  if(!r.ok){const t=await r.text();showStatus("Spotify said: "+r.status+" — "+t.slice(0,160));return null}
+  try{return await r.json()}catch(e){return{}}
+}
+async function apiGet(path){return apiCall("GET",path)}
+/* --- Connect: PKCE (no client secret) or paste a token --- */
+function b64url(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function connectSpotify(){
+  if(!clientId){showStatus("Enter your Spotify Client ID in Settings first.");showView("settings");return}
+  const v=b64url(crypto.getRandomValues(new Uint8Array(32)));
+  localStorage.setItem("garland_pkce_verifier",v);
+  const chal=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+  const u=AUTH+"/authorize?response_type=code&client_id="+encodeURIComponent(clientId)+"&scope="+encodeURIComponent(SCOPES)+"&redirect_uri="+encodeURIComponent(location.href.split("?")[0].split("#")[0])+"&code_challenge_method=S256&code_challenge="+chal;
+  location.href=u;
+}
+async function handleAuthReturn(){
+  const p=new URLSearchParams(location.search); const code=p.get("code");
+  if(!code)return;
+  const verifier=localStorage.getItem("garland_pkce_verifier");
+  const r=await fetch(AUTH+"/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code,redirect_uri:location.href.split("?")[0].split("#")[0],client_id:clientId,code_verifier:verifier})});
+  const d=await r.json();
+  if(d.access_token){token=d.access_token;localStorage.setItem("garland_spotify_token",token);history.replaceState({},"",location.pathname);showStatus("Connected to Spotify.");loadLibrary(true);pollNowPlaying()}
+  else showStatus("Spotify sign-in failed: "+(d.error_description||d.error||"unknown"));
+}
+function saveToken(){token=document.getElementById("tokenInput").value.trim();if(token){localStorage.setItem("garland_spotify_token",token);showStatus("Token saved. Loading your library…");loadLibrary(true);pollNowPlaying()}else showStatus("Paste an access token first.")}
+function disconnectSpotify(){token="";localStorage.removeItem("garland_spotify_token");clearInterval(pollTimer);showStatus("Disconnected.");renderLibrary();showView("home")}
+/* --- Library: ALL audio types --- */
+function normPlaylist(p){return{name:p.name,type:"Playlist",uri:p.uri,url:p.external_urls&&p.external_urls.spotify||"",desc:(p.description||"")+" • "+(p.tracks?p.tracks.total:"?")+" tracks",images:p.images||[]}}
+function normTrack(t){const tr=t.track||t;return{name:tr.name,type:"Track",uri:tr.uri,url:tr.external_urls&&tr.external_urls.spotify||"",desc:(tr.artists||[]).map(a=>a.name).join(", ")+(tr.explicit?" [E]":""),images:tr.album?tr.album.images:[],duration_ms:tr.duration_ms,artists:tr.artists||[]}}
+function normAlbum(a){const al=a.album||a;return{name:al.name,type:"Album",uri:al.uri,url:al.external_urls&&al.external_urls.spotify||"",desc:(al.artists||[]).map(x=>x.name).join(", "),images:al.images||[]}}
+function normArtist(a){return{name:a.name,type:"Artist",uri:a.uri,url:a.external_urls&&a.external_urls.spotify||"",desc:(a.followers?a.followers.total.toLocaleString()+" followers":"Artist"),images:a.images||[]}}
+function normShow(s){const sh=s.show||s;return{name:sh.name,type:"Show",uri:sh.uri,url:sh.external_urls&&sh.external_urls.spotify||"",desc:sh.publisher||"Podcast",images:sh.images||[]}}
+function normEpisode(e){const ep=e.episode||e;return{name:ep.name,type:"Episode",uri:ep.uri,url:ep.external_urls&&ep.external_urls.spotify||"",desc:(ep.show?ep.show.name+" • ":"")+fmt(ep.duration_ms),images:ep.images||[],duration_ms:ep.duration_ms}}
+async function loadLibrary(force){
+  renderChips();
+  if(!token){lib={playlists:SNAPSHOT.playlists,albums:SNAPSHOT.albums,artists:SNAPSHOT.artists,podcasts:SNAPSHOT.podcasts,episodes:SNAPSHOT.episodes,audiobooks:[],shows:SNAPSHOT.shows,tracks:[]};renderLibrary();showView("home");return}
+  const [pl,tr,al,ar,sh,ep]=await Promise.all([
+    apiGet("/me/playlists?limit=50"),apiGet("/me/tracks?limit=50"),
+    apiGet("/me/albums?limit=50"),apiGet("/me/following?type=artist&limit=50"),
+    apiGet("/me/shows?limit=50"),apiGet("/me/episodes?limit=50")]);
+  lib.playlists=(pl&&pl.items||[]).map(normPlaylist);
+  lib.tracks=(tr&&tr.items||[]).map(normTrack);
+  lib.albums=(al&&al.items||[]).map(normAlbum);
+  lib.artists=(ar&&ar.artists?ar.artists.items:[]).map(normArtist);
+  lib.shows=(sh&&sh.items||[]).map(normShow);
+  lib.podcasts=lib.shows.map(x=>({...x,type:"Podcast"}));
+  lib.episodes=(ep&&ep.items||[]).map(normEpisode);
+  lib.audiobooks=[]; // Spotify Web API has no saved-audiobooks list endpoint; search Audiobooks to find them.
+  renderLibrary(); showView("home"); loadDevices();
+}
+function renderChips(){
+  const types=[["all","All"],["playlists","Playlists"],["tracks","Tracks"],["albums","Albums"],["artists","Artists"],["podcasts","Podcasts"],["episodes","Episodes"],["audiobooks","Audiobooks"],["shows","Shows"]];
+  document.getElementById("libChips").innerHTML=types.map(([k,l])=>'<button class="chip'+(libFilter===k?" active":"")+'" onclick="setLibFilter(\''+k+'\')">'+l+'</button>').join("");
+}
+function setLibFilter(k){libFilter=k;renderChips();renderLibrary()}
+function libItems(){
+  if(libFilter==="all")return [...lib.playlists,...lib.albums,...lib.artists,...lib.podcasts,...lib.episodes,...lib.tracks];
+  return lib[libFilter]||[];
+}
+function renderLibrary(){
+  const el=document.getElementById("libList"); const items=libItems();
+  if(!items.length){el.innerHTML='<p class="sub">'+(libFilter==="audiobooks"?"No audiobooks saved yet — search Spotify (type: Audiobooks) to find one.":"Nothing here yet — connect Spotify to load your real library.")+"</p>";return}
+  el.innerHTML=items.map((it,i)=>'<button class="lib-item" onclick="openItem(\''+esc(it.uri)+'\',\''+esc(it.type)+'\')"><img src="'+esc(imgOf(it))+'" alt=""><span style="min-width:0;flex:1"><span class="t">'+esc(it.name)+'</span><br><span class="kind">'+esc(it.type)+'</span> <span class="s">'+esc(it.desc||"")+'</span></span></button>').join("");
+}
+/* --- Views --- */
+function card(it){return '<button class="card" onclick="openItem(\''+esc(it.uri)+'\',\''+esc(it.type)+'\')"><img src="'+esc(imgOf(it))+'" alt=""><span class="kind">'+esc(it.type)+'</span><div class="t">'+esc(it.name)+'</div><div class="s">'+esc(it.desc||"")+'</div></button>'}
+function showView(v){
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  const m=document.getElementById("main");
+  if(v==="home"){
+    document.getElementById("navHome").classList.add("active");
+    const snap=!token;
+    m.innerHTML='<h1>Good evening</h1><p class="sub">'+(snap?"Snapshot of Joel\'s real Spotify library — 10 Dec 2026. Connect Spotify for live data.":"Your real Spotify library, live.")+'</p>'
+    +'<div class="notice"><b>Real Spotify.</b> Every track, album, artist, playlist, podcast, episode, audiobook and show here is Spotify\'s catalogue, played through Spotify on your active device. No audio files are included, nothing is downloaded, nothing is copied.</div>'
+    +'<h2>Your Playlists</h2><div class="grid">'+(lib.playlists.slice(0,8).map(card).join("")||'<p class="sub">No playlists yet.</p>')+'</div>'
+    +'<h2>Your Albums</h2><div class="grid">'+(lib.albums.slice(0,6).map(card).join("")||'<p class="sub">No saved albums yet.</p>')+'</div>'
+    +'<h2>Top Artists</h2><div class="grid">'+(lib.artists.slice(0,6).map(card).join("")||'<p class="sub">No followed artists yet.</p>')+'</div>'
+    +'<h2>Podcasts &amp; Shows</h2><div class="grid">'+(lib.podcasts.slice(0,6).map(card).join("")||'<p class="sub">No podcasts saved yet.</p>')+'</div>'
+    +'<h2>Episodes</h2><div class="grid">'+(lib.episodes.slice(0,6).map(card).join("")||'<p class="sub">No episodes saved yet.</p>')+'</div>'
+    +'<h2>Audiobooks</h2>'+(lib.audiobooks.length?'<div class="grid">'+lib.audiobooks.map(card).join("")+'</div>':'<div class="empty">No audiobooks saved yet — search Spotify (type: Audiobooks) to find one. Audiobooks are in Spotify\'s catalogue; this player does not include any audio files.</div>')
+    +'<h2>Liked Songs</h2>'+(lib.tracks.length?trackTable(lib.tracks.slice(0,10)):'<div class="empty">Liked Songs live in Spotify — connect to see them here. In the snapshot, Liked Songs is a playlist above.</div>');
+  }
+  if(v==="search"){
+    document.getElementById("navSearch").classList.add("active");
+    m.innerHTML='<h1>Search</h1><p class="sub">Search all of Spotify — tracks, albums, artists, playlists, podcasts, episodes, audiobooks and shows.</p>'
+    +'<div class="topbar"><input id="q" placeholder="What do you want to listen to?" oninput="debouncedSearch(this.value)"><select id="searchType" onchange="doSearch()"><option value="track,album,artist,playlist,show,episode,audiobook">All types</option><option value="track">Tracks</option><option value="album">Albums</option><option value="artist">Artists</option><option value="playlist">Playlists</option><option value="show">Podcasts / Shows</option><option value="episode">Episodes</option><option value="audiobook">Audiobooks</option></select><button class="btn green" onclick="doSearch()">Search</button></div><div id="searchResults"><p class="sub">Type something to search Spotify\'s real catalogue.</p></div>';
+    const q=document.getElementById("q"); if(q)q.focus();
+  }
+  if(v==="queue"){m.innerHTML='<h1>Queue</h1><p class="sub">What\'s coming up on your active Spotify device.</p><div id="queueList"><p class="sub">Loading…</p></div>';loadQueue()}
+  if(v==="settings"){
+    m.innerHTML='<h1>Connect / Settings</h1><div class="notice"><b>How this works:</b> Garland Music is a real Spotify player. Sign in with your own Spotify account, and it plays Spotify\'s music, podcasts, episodes and audiobooks on your active Spotify device (open Spotify on your phone first). Premium is needed for full playback. No audio is included or downloaded.</div>'
+    +'<h2>1. Spotify app (free, 2 minutes)</h2><p class="sub">Create an app at developer.spotify.com/dashboard, copy its Client ID, and add this page\'s URL as a Redirect URI. Paste the Client ID here:</p>'
+    +'<div class="topbar"><input id="clientInput" placeholder="Spotify Client ID" value="'+esc(clientId)+'"><button class="btn" onclick="saveClient()">Save Client ID</button></div>'
+    +'<h2>2. Connect</h2><p class="sub">Status: '+(token?"<b>Connected</b>":"Not connected")+'</p><div class="topbar"><button class="btn green" onclick="connectSpotify()">Connect with Spotify</button><button class="btn ghost" onclick="disconnectSpotify()">Disconnect</button></div>'
+    +'<h2>Or paste an access token</h2><p class="sub">For testing only — get a token from the Spotify Web API Console. Tokens expire after about an hour.</p><div class="topbar"><input id="tokenInput" placeholder="Paste Spotify access token" value="'+esc(token)+'"><button class="btn" onclick="saveToken()">Save token &amp; load library</button></div>'
+    +'<h2>Devices</h2><p class="sub">Playback goes to your active Spotify device. Open Spotify on your phone (for Joel: Galaxy A17 5G, SM-A176B) first, then pick a device below.</p><div id="deviceList"></div><button class="btn ghost" onclick="loadDevices()">Refresh devices</button>'
+    +'<h2>About</h2><p class="sub">Garland Music v2 v1.0.0 — US$19 one-off. Garland is not Spotify, and is not affiliated with or endorsed by Spotify. Spotify is a trademark of Spotify AB. Music, podcasts, episodes and audiobooks are Spotify\'s catalogue, played via Spotify.</p>';
+    loadDevices();
+  }
+}
+function saveClient(){clientId=document.getElementById("clientInput").value.trim();localStorage.setItem("garland_spotify_client_id",clientId);showStatus("Client ID saved. Now press Connect with Spotify.")}
+/* --- Search: all types --- */
+function debouncedSearch(v){clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,500)}
+async function doSearch(){
+  const q=document.getElementById("q").value.trim(); if(!q)return;
+  const type=document.getElementById("searchType").value;
+  const box=document.getElementById("searchResults"); box.innerHTML='<p class="sub">Searching Spotify…</p>';
+  if(!token){box.innerHTML='<div class="empty">Connect Spotify first to search the real catalogue. Go to Connect / Settings.</div>';return}
+  const d=await apiGet("/search?q="+encodeURIComponent(q)+"&type="+type+"&limit=10");
+  if(!d){box.innerHTML='<p class="sub">Search failed.</p>';return}
+  let html="";
+  const sec=(title,items,fn)=>{if(items&&items.length)html+='<h2>'+title+'</h2>'+fn(items)};
+  sec("Tracks",d.tracks&&d.tracks.items,items=>trackTable(items.map(t=>({name:t.name,type:"Track",uri:t.uri,url:t.external_urls.spotify,desc:(t.artists||[]).map(a=>a.name).join(", ")+(t.explicit?" [E]":""),images:t.album?t.album.images:[],duration_ms:t.duration_ms}))));
+  sec("Albums",d.albums&&d.albums.items,items=>'<div class="grid">'+items.map(a=>card({name:a.name,type:"Album",uri:a.uri,url:a.external_urls.spotify,desc:(a.artists||[]).map(x=>x.name).join(", "),images:a.images})).join("")+'</div>');
+  sec("Artists",d.artists&&d.artists.items,items=>'<div class="grid">'+items.map(a=>card({name:a.name,type:"Artist",uri:a.uri,url:a.external_urls.spotify,desc:(a.followers?a.followers.total.toLocaleString()+" followers":"Artist"),images:a.images})).join("")+'</div>');
+  sec("Playlists",d.playlists&&d.playlists.items,items=>'<div class="grid">'+items.map(p=>card({name:p.name,type:"Playlist",uri:p.uri,url:p.external_urls.spotify,desc:p.description||"",images:p.images})).join("")+'</div>');
+  sec("Podcasts / Shows",d.shows&&d.shows.items,items=>'<div class="grid">'+items.map(s=>card({name:s.name,type:"Show",uri:s.uri,url:s.external_urls.spotify,desc:s.publisher||"",images:s.images})).join("")+'</div>');
+  sec("Episodes",d.episodes&&d.episodes.items,items=>'<div class="grid">'+items.map(e=>card({name:e.name,type:"Episode",uri:e.uri,url:e.external_urls.spotify,desc:(e.show?e.show.name+" • ":"")+fmt(e.duration_ms),images:e.images})).join("")+'</div>');
+  sec("Audiobooks",d.audiobooks&&d.audiobooks.items,items=>'<div class="grid">'+items.map(a=>card({name:a.name,type:"Audiobook",uri:a.uri,url:a.external_urls.spotify,desc:(a.authors||[]).map(x=>x.name).join(", "),images:a.images})).join("")+'</div>');
+  box.innerHTML=html||'<p class="sub">No results on Spotify for “'+esc(q)+'”.</p>';
+}
+/* --- Detail / track list --- */
+function trackTable(tracks){
+  return '<table class="tracks"><tr><th>#</th><th>Title</th><th>Artist / Show</th><th>Time</th><th></th></tr>'
+  +tracks.map((t,i)=>'<tr onclick="playTrack(\''+esc(t.uri)+'\')"><td>'+(i+1)+'</td><td><img src="'+esc(imgOf(t))+'" alt="">'+esc(t.name)+'</td><td>'+esc(t.desc||"")+'</td><td>'+fmt(t.duration_ms)+'</td><td><a href="'+esc(t.url||"#")+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ Spotify</a></td></tr>').join("")+'</table>';
+}
+async function openItem(uri,type){
+  const m=document.getElementById("main");
+  if(!token){
+    m.innerHTML='<h1>'+esc(type)+'</h1><p class="sub">Connect Spotify to open this live. Snapshot: <a href="'+esc((SNAPSHOT.playlists.find(p=>p.uri===uri)||SNAPSHOT.albums.find(p=>p.uri===uri)||SNAPSHOT.artists.find(p=>p.uri===uri)||{url:"#"}) .url)+'" target="_blank" rel="noopener">Open on Spotify ↗</a></p><div class="empty">This is a snapshot entry from Joel\'s real library (10 Dec 2026). Connect in Settings to load it live, with real tracks and cover art.</div>';
+    return;
+  }
+  const id=uri.split(":")[2];
+  m.innerHTML='<h1>Loading…</h1>';
+  let d=null, tracks=[];
+  if(type==="Playlist"){d=await apiGet("/playlists/"+id);tracks=(d&&d.tracks?d.tracks.items:[]).map(normTrack)}
+  else if(type==="Album"){d=await apiGet("/albums/"+id);tracks=(d&&d.tracks?d.tracks.items:[]).map(t=>({name:t.name,type:"Track",uri:t.uri,url:t.external_urls.spotify,desc:(t.artists||[]).map(a=>a.name).join(", "),images:d.images,duration_ms:t.duration_ms}))}
+  else if(type==="Artist"){d=await apiGet("/artists/"+id+"/top-tracks?market=AU");tracks=(d&&d.tracks||[]).map(t=>({name:t.name,type:"Track",uri:t.uri,url:t.external_urls.spotify,desc:(t.artists||[]).map(a=>a.name).join(", "),images:t.album?t.album.images:[],duration_ms:t.duration_ms}))}
+  else if(type==="Show"||type==="Podcast"){d=await apiGet("/shows/"+id+"/episodes?limit=20");tracks=(d&&d.items||[]).map(normEpisode)}
+  else if(type==="Track"||type==="Episode"){playTrack(uri);return}
+  else {d=await apiGet("/playlists/"+id)}
+  if(!d){m.innerHTML='<p class="sub">Could not load this from Spotify.</p>';return}
+  m.innerHTML='<h1>'+esc(d.name)+'</h1><p class="sub">'+esc(type)+' • '+(d.description?esc(d.description):"")+' '+(d.followers?esc(d.followers.total.toLocaleString())+" followers":"")+'</p>'
+  +'<div class="topbar"><button class="btn green" onclick="playContext(\''+esc(uri)+'\')">▶ Play</button><a class="btn ghost" href="'+esc(d.external_urls&&d.external_urls.spotify||"#")+'" target="_blank" rel="noopener">Open on Spotify ↗</a></div>'
+  +(tracks.length?trackTable(tracks):'<div class="empty">No tracks / episodes listed by Spotify for this item.</div>');
+}
+/* --- Playback --- */
+async function playContext(uri){const r=await apiCall("PUT","/me/player/play",{context_uri:uri});if(r!==null){currentContext=uri;showStatus("Playing on your active Spotify device.");setTimeout(pollNowPlaying,800)}}
+async function playTrack(uri){const r=await apiCall("PUT","/me/player/play",{uris:[uri]});if(r!==null){showStatus("Playing on your active Spotify device.");setTimeout(pollNowPlaying,800)}}
+async function togglePlay(){const s=await apiGet("/me/player");if(!s){showStatus("No active Spotify device — open Spotify on your phone first, then press play.");return}if(s.is_playing){await apiCall("PUT","/me/player/pause")}else{await apiCall("PUT","/me/player/play")}setTimeout(pollNowPlaying,600)}
+async function toggleShuffle(){shuffle=!shuffle;await apiCall("PUT","/me/player/shuffle?state="+shuffle);document.getElementById("shuffleBtn").classList.toggle("on",shuffle)}
+async function cycleRepeat(){repeat=repeat==="off"?"context":repeat==="context"?"track":"off";await apiCall("PUT","/me/player/repeat?state="+repeat);document.getElementById("repeatBtn").classList.toggle("on",repeat!=="off");showStatus("Repeat: "+repeat)}
+async function seekTo(pct){const s=await apiGet("/me/player");if(s&&s.item){await apiCall("PUT","/me/player/seek?position_ms="+Math.floor(s.item.duration_ms*pct/100))}}
+async function setVolume(v){await apiCall("PUT","/me/player/volume?volume_percent="+v)}
+async function toggleLike(){if(!currentTrack)return;const r=await apiCall("PUT","/me/tracks?ids="+encodeURIComponent(currentTrack.id));if(r!==null){document.getElementById("likeBtn").textContent="♥";showStatus("Liked on Spotify.")}}
+async function loadDevices(){if(!token)return;const d=await apiGet("/me/player/devices");if(!d)return;devices=d.devices||[];const sel=document.getElementById("deviceSel");if(sel)sel.innerHTML=devices.map(x=>'<option value="'+esc(x.id)+'"'+(x.is_active?" selected":"")+'>'+esc(x.name)+' ('+esc(x.type)+')</option>').join("")||'<option value="">No active device — open Spotify on your phone</option>';const dl=document.getElementById("deviceList");if(dl)dl.innerHTML=devices.length?devices.map(x=>'<p class="sub">• '+esc(x.name)+' — '+esc(x.type)+(x.is_active?" (active)":"")+'</p>').join(""):'<p class="sub">No active device — open Spotify on your phone first.</p>'}
+async function transferDevice(id){if(!id)return;await apiCall("PUT","/me/player",{device_ids:[id],play:true});showStatus("Transferred playback to that device.")}
+async function loadQueue(){if(!token){const el0=document.getElementById("queueList");if(el0)el0.innerHTML='<p class="sub">Connect Spotify first to see your queue. Go to Connect / Settings.</p>';return}const q=await apiGet("/me/player/queue");const el=document.getElementById("queueList");if(!el)return;if(!q){el.innerHTML='<p class="sub">Queue needs an active device.</p>';return}const cur=q.currently_playing;el.innerHTML=(cur?'<h2>Now playing</h2>'+trackTable([{name:cur.name,type:"Track",uri:cur.uri,url:cur.external_urls.spotify,desc:(cur.artists||[]).map(a=>a.name).join(", "),images:cur.album?cur.album.images:[],duration_ms:cur.duration_ms}]):"")+'<h2>Up next</h2>'+((q.queue&&q.queue.length)?trackTable(q.queue.slice(0,20).map(t=>({name:t.name,type:"Track",uri:t.uri,url:t.external_urls.spotify,desc:(t.artists||[]).map(a=>a.name).join(", "),images:t.album?t.album.images:[],duration_ms:t.duration_ms}))):'<p class="sub">Queue is empty.</p>')}
+async function pollNowPlaying(){
+  clearInterval(pollTimer);
+  const tick=async()=>{const s=await apiGet("/me/player");if(!s||!s.item)return;currentTrack=s.item;playing=!!s.is_playing;document.getElementById("nowTitle").textContent=s.item.name;document.getElementById("nowArtist").textContent=(s.item.artists||[]).map(a=>a.name).join(", ")+(s.item.explicit?" [E]":"");document.getElementById("nowImg").src=s.item.album&&s.item.album.images&&s.item.album.images[0]?s.item.album.images[0].url:"";document.getElementById("playBtn").textContent=playing?"⏸":"▶";document.getElementById("pos").textContent=fmt(s.progress_ms);document.getElementById("dur").textContent=fmt(s.item.duration_ms);document.getElementById("seek").value=s.item.duration_ms?Math.round(s.progress_ms/s.item.duration_ms*100):0;shuffle=!!s.shuffle_state;repeat=s.repeat_state||"off";document.getElementById("shuffleBtn").classList.toggle("on",shuffle);document.getElementById("repeatBtn").classList.toggle("on",repeat!=="off")};
+  await tick(); pollTimer=setInterval(tick,5000);
+}
+handleAuthReturn(); loadLibrary(false);
+if(token)pollNowPlaying();
+</script>
+</body>
+</html>
