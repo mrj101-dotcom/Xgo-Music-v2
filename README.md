@@ -1,6 +1,6 @@
-# Garland Music v2 — Your Spotify Library
+# Xgo Music v2 — Your Spotify Library
 
-**Version: 1.0.0** • **Price: US$19 one-off** • **By Joel Garland — Garland AI**
+**Version: 1.0.0** • **Price: US$19 one-off** • **By Joel Garland — Xgo AI**
 
 ## What it is
 
@@ -21,7 +21,7 @@ With real cover art, real titles, real creators, and real playback on your activ
 
 ## Spotify-style layout
 
-Dark background, left sidebar (Home, Search, Your Library), main content with playlists / albums / artists / podcasts, and a bottom player bar with play / pause, next / previous, progress / seek, volume, shuffle, repeat, queue, like, and device picker. Garland Music name with Aussie green / gold accents. It is not Spotify, and uses no Spotify logo or trademark.
+Dark background, left sidebar (Home, Search, Your Library), main content with playlists / albums / artists / podcasts, and a bottom player bar with play / pause, next / previous, progress / seek, volume, shuffle, repeat, queue, like, and device picker. Xgo Music name with Aussie green / gold accents. It is not Spotify, and uses no Spotify logo or trademark.
 
 ## How to use — 5 minutes
 
@@ -45,7 +45,7 @@ Until you connect, the player shows a clearly labelled snapshot of Joel's real S
 - You need your own Spotify account. Full playback needs **Spotify Premium** and an **active Spotify device** — open Spotify on your phone or computer first. Without an active device, Spotify will not start playback.
 - It needs your own Spotify app Client ID (free). Your token is stored only in your browser's local storage; no token or key is included in this product.
 - Audiobooks: the Spotify Web API has no "saved audiobooks" list endpoint, so saved audiobooks cannot be listed — search for them instead.
-- Garland Music is not Spotify, is not affiliated with or endorsed by Spotify, and does not replace Spotify. It does not beat Spotify on catalogue, scale or streaming quality — it plays Spotify's catalogue, through Spotify.
+- Xgo Music is not Spotify, is not affiliated with or endorsed by Spotify, and does not replace Spotify. It does not beat Spotify on catalogue, scale or streaming quality — it plays Spotify's catalogue, through Spotify.
 - No sales, income or results are guaranteed.
 
 ## Settings, help, privacy & offline mode

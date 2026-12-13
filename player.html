@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garland Music — Your Spotify Library</title>
-<!-- Garland Music v2 v1.0.0 — US$19 one-off. Real Spotify player: all music, podcasts, episodes, audiobooks and shows come from Spotify via the Spotify Web API. No audio files are included. -->
+<title>Xgo Music — Your Spotify Library</title>
+<!-- Xgo Music v2 v1.0.0 — US$19 one-off. Real Spotify player: all music, podcasts, episodes, audiobooks and shows come from Spotify via the Spotify Web API. No audio files are included. -->
 <style>
 :root{--bg:#121212;--bg2:#181818;--bg3:#242424;--sidebar:#000;--card:#1a1a1a;--text:#fff;--muted:#b3b3b3;--muted2:#6a6a6a;--green:#1db954;--aussie:#00843d;--gold:#ffcd00;--radius:8px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -89,7 +89,7 @@ table.tracks tr{cursor:pointer}
 <body>
 <div id="app">
   <aside id="sidebar">
-    <div class="logo"><span class="note">♪</span><span>Garland Music<small>MADE IN AUSTRALIA</small></span></div>
+    <div class="logo"><span class="note">♪</span><span>Xgo Music<small>MADE IN AUSTRALIA</small></span></div>
     <nav class="nav">
       <button id="navHome" class="active" onclick="showView('home')"><span class="ic">⌂</span> Home</button>
       <button id="navSearch" onclick="showView('search')"><span class="ic">⌕</span> Search</button>
@@ -132,7 +132,7 @@ table.tracks tr{cursor:pointer}
 <div id="status"></div>
 <script>
 "use strict";
-/* Garland Music v2 v1.0.0 — real Spotify player.
+/* Xgo Music v2 v1.0.0 — real Spotify player.
    All audio comes from Spotify. This file contains NO audio, NO music files,
    NO made-up tracks. It calls the Spotify Web API with YOUR access token.
    You need: a Spotify account (Premium for full playback on a device),
@@ -276,13 +276,13 @@ function showView(v){
   }
   if(v==="queue"){m.innerHTML='<h1>Queue</h1><p class="sub">What\'s coming up on your active Spotify device.</p><div id="queueList"><p class="sub">Loading…</p></div>';loadQueue()}
   if(v==="settings"){
-    m.innerHTML='<h1>Connect / Settings</h1><div class="notice"><b>How this works:</b> Garland Music is a real Spotify player. Sign in with your own Spotify account, and it plays Spotify\'s music, podcasts, episodes and audiobooks on your active Spotify device (open Spotify on your phone first). Premium is needed for full playback. No audio is included or downloaded.</div>'
+    m.innerHTML='<h1>Connect / Settings</h1><div class="notice"><b>How this works:</b> Xgo Music is a real Spotify player. Sign in with your own Spotify account, and it plays Spotify\'s music, podcasts, episodes and audiobooks on your active Spotify device (open Spotify on your phone first). Premium is needed for full playback. No audio is included or downloaded.</div>'
     +'<h2>1. Spotify app (free, 2 minutes)</h2><p class="sub">Create an app at developer.spotify.com/dashboard, copy its Client ID, and add this page\'s URL as a Redirect URI. Paste the Client ID here:</p>'
     +'<div class="topbar"><input id="clientInput" placeholder="Spotify Client ID" value="'+esc(clientId)+'"><button class="btn" onclick="saveClient()">Save Client ID</button></div>'
     +'<h2>2. Connect</h2><p class="sub">Status: '+(token?"<b>Connected</b>":"Not connected")+'</p><div class="topbar"><button class="btn green" onclick="connectSpotify()">Connect with Spotify</button><button class="btn ghost" onclick="disconnectSpotify()">Disconnect</button></div>'
     +'<h2>Or paste an access token</h2><p class="sub">For testing only — get a token from the Spotify Web API Console. Tokens expire after about an hour.</p><div class="topbar"><input id="tokenInput" placeholder="Paste Spotify access token" value="'+esc(token)+'"><button class="btn" onclick="saveToken()">Save token &amp; load library</button></div>'
     +'<h2>Devices</h2><p class="sub">Playback goes to your active Spotify device. Open Spotify on your phone (for Joel: Galaxy A17 5G, SM-A176B) first, then pick a device below.</p><div id="deviceList"></div><button class="btn ghost" onclick="loadDevices()">Refresh devices</button>'
-    +'<h2>About</h2><p class="sub">Garland Music v2 v1.0.0 — US$19 one-off. Garland is not Spotify, and is not affiliated with or endorsed by Spotify. Spotify is a trademark of Spotify AB. Music, podcasts, episodes and audiobooks are Spotify\'s catalogue, played via Spotify.</p>';
+    +'<h2>About</h2><p class="sub">Xgo Music v2 v1.0.0 — US$19 one-off. Xgo is not Spotify, and is not affiliated with or endorsed by Spotify. Spotify is a trademark of Spotify AB. Music, podcasts, episodes and audiobooks are Spotify\'s catalogue, played via Spotify.</p>';
     loadDevices();
   }
 }

@@ -1,4 +1,4 @@
-# Gemini — Garland Music v2
+# Gemini — Xgo Music v2
 
 **Version: 1.0.0**
 
